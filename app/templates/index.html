@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block hero %}
+  <div class="hero">
+    <h1>Artist statements<br>{{ period }}</h1>
+    <p class="lede">Streaming royalties &middot; Recorded music &middot; All territories</p>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="stats">
+    <div><div class="k">Artists</div><div class="v">{{ statements|length }}</div></div>
+    <div><div class="k">Gross royalties</div><div class="v">{{ '{:,.0f}'.format(statements|sum(attribute='gross_amount')) }}</div></div>
+    <div><div class="k">Net payable</div><div class="v blue">{{ '{:,.0f}'.format(statements|sum(attribute='net_amount')) }}</div></div>
+    <div><div class="k">Accounting period</div><div class="v">{{ period }}</div></div>
+  </div>
+
+  <h2>Statements by artist</h2>
+
+  <div style="margin-bottom:18px; display:flex; gap:10px;">
+    {% for p in periods %}
+      <a href="{{ url_for('period', period=p) }}" class="back" style="margin:0; {% if p == period %}background:#11319A; color:#fff;{% endif %}">{{ p }}</a>
+    {% endfor %}
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Artist</th>
+        <th>Label</th>
+        <th class="num">Gross</th>
+        <th class="num">Fees</th>
+        <th class="num">Net payable</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in statements %}
+        <tr>
+          <td><a class="artist" href="{{ url_for('statement', statement_id=s.statement_id) }}">{{ s.name }}</a></td>
+          <td>{{ s.label }}</td>
+          <td class="num">{{ '{:,.2f}'.format(s.gross_amount) }}</td>
+          <td class="num">{{ '{:,.2f}'.format(s.fees_amount) }}</td>
+          <td class="num"><strong>{{ '{:,.2f}'.format(s.net_amount) }}</strong></td>
+          <td>
+            {% if s.paid_on %}
+              <span class="pill paid">Paid {{ s.paid_on }}</span>
+            {% else %}
+              <span class="pill">{{ s.status }}</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

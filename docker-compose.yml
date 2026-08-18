@@ -1,0 +1,32 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    container_name: royalties-oracle
+    environment:
+      ORACLE_PASSWORD: royalties
+      APP_USER: royalties
+      APP_USER_PASSWORD: royalties
+    ports:
+      - "1521:1521"
+    volumes:
+      - ./db/oracle:/container-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: royalties-postgres
+    environment:
+      POSTGRES_USER: royalties
+      POSTGRES_PASSWORD: royalties
+      POSTGRES_DB: royalties
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U royalties"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

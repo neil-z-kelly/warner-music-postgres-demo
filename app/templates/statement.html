@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block hero %}
+  <div class="hero">
+    <h1>{{ head.name }}</h1>
+    <p class="lede">{{ head.label }} &middot; {{ head.usage_period }} &middot; {{ head.payee_email }}</p>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <a class="back" href="{{ url_for('period', period=head.usage_period) }}">&larr; All statements</a>
+
+  <div class="stats">
+    <div><div class="k">Gross</div><div class="v">{{ '{:,.2f}'.format(head.gross_amount) }}</div></div>
+    <div><div class="k">Fees (15%)</div><div class="v">{{ '{:,.2f}'.format(head.fees_amount) }}</div></div>
+    <div><div class="k">Net payable</div><div class="v blue">{{ '{:,.2f}'.format(head.net_amount) }}</div></div>
+    <div>
+      <div class="k">Status</div>
+      <div class="v" style="font-size:17px;">
+        {% if head.paid_on %}Paid {{ head.paid_on }}<br><span class="k">{{ head.reference }}</span>
+        {% else %}{{ head.status }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <h2>Earnings detail</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Recording</th>
+        <th>ISRC</th>
+        <th>Platform</th>
+        <th class="num">Streams</th>
+        <th class="num">Share</th>
+        <th class="num">Gross</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in lines %}
+        <tr>
+          <td>{{ l.recording }}</td>
+          <td>{{ l.isrc }}</td>
+          <td>{{ l.platform }}</td>
+          <td class="num">{{ '{:,}'.format(l.streams) }}</td>
+          <td class="num">{{ '{:.1f}%'.format(l.share_pct) }}</td>
+          <td class="num">{{ '{:,.2f}'.format(l.gross_amount) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
