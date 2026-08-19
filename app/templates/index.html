@@ -10,8 +10,8 @@
 {% block content %}
   <div class="stats">
     <div><div class="k">Artists</div><div class="v">{{ statements|length }}</div></div>
-    <div><div class="k">Gross royalties</div><div class="v">{{ '{:,.0f}'.format(statements|sum(attribute='gross_amount')) }}</div></div>
-    <div><div class="k">Net payable</div><div class="v blue">{{ '{:,.0f}'.format(statements|sum(attribute='net_amount')) }}</div></div>
+    <div><div class="k">Gross royalties</div><div class="v">{{ statements|sum(attribute='gross_amount')|money(0) }}</div></div>
+    <div><div class="k">Net payable</div><div class="v blue">{{ statements|sum(attribute='net_amount')|money(0) }}</div></div>
     <div><div class="k">Accounting period</div><div class="v">{{ period }}</div></div>
   </div>
 
@@ -39,9 +39,9 @@
         <tr>
           <td><a class="artist" href="{{ url_for('statement', statement_id=s.statement_id) }}">{{ s.name }}</a></td>
           <td>{{ s.label }}</td>
-          <td class="num">{{ '{:,.2f}'.format(s.gross_amount) }}</td>
-          <td class="num">{{ '{:,.2f}'.format(s.fees_amount) }}</td>
-          <td class="num"><strong>{{ '{:,.2f}'.format(s.net_amount) }}</strong></td>
+          <td class="num">{{ s.gross_amount|money }}</td>
+          <td class="num">{{ s.fees_amount|money }}</td>
+          <td class="num"><strong>{{ s.net_amount|money }}</strong></td>
           <td>
             {% if s.paid_on %}
               <span class="pill paid">Paid {{ s.paid_on }}</span>

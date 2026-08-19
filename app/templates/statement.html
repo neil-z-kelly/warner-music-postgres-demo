@@ -11,9 +11,9 @@
   <a class="back" href="{{ url_for('period', period=head.usage_period) }}">&larr; All statements</a>
 
   <div class="stats">
-    <div><div class="k">Gross</div><div class="v">{{ '{:,.2f}'.format(head.gross_amount) }}</div></div>
-    <div><div class="k">Fees (15%)</div><div class="v">{{ '{:,.2f}'.format(head.fees_amount) }}</div></div>
-    <div><div class="k">Net payable</div><div class="v blue">{{ '{:,.2f}'.format(head.net_amount) }}</div></div>
+    <div><div class="k">Gross</div><div class="v">{{ head.gross_amount|money }}</div></div>
+    <div><div class="k">Fees (15%)</div><div class="v">{{ head.fees_amount|money }}</div></div>
+    <div><div class="k">Net payable</div><div class="v blue">{{ head.net_amount|money }}</div></div>
     <div>
       <div class="k">Status</div>
       <div class="v" style="font-size:17px;">
@@ -43,7 +43,7 @@
           <td>{{ l.platform }}</td>
           <td class="num">{{ '{:,}'.format(l.streams) }}</td>
           <td class="num">{{ '{:.1f}%'.format(l.share_pct) }}</td>
-          <td class="num">{{ '{:,.2f}'.format(l.gross_amount) }}</td>
+          <td class="num">{{ l.gross_amount|money }}</td>
         </tr>
       {% endfor %}
     </tbody>
