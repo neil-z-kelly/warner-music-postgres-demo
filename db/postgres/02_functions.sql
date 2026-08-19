@@ -42,7 +42,8 @@ BEGIN
          u.platform_id,
          SUM(u.stream_count),
          rs.share_pct,
-         royalty_engine.line_gross(SUM(u.stream_count), pf.rate_per_1k, rs.share_pct)
+         -- sum(bigint) is numeric in PostgreSQL, which will not implicitly narrow.
+         royalty_engine.line_gross(SUM(u.stream_count)::bigint, pf.rate_per_1k, rs.share_pct)
   FROM   streaming_usage u
   JOIN   rights_splits  rs ON rs.recording_id = u.recording_id
   JOIN   platforms      pf ON pf.platform_id  = u.platform_id
