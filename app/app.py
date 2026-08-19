@@ -1,4 +1,5 @@
 import os
+from decimal import ROUND_HALF_UP, Decimal
 
 from flask import Flask, abort, redirect, render_template, url_for
 
@@ -6,6 +7,14 @@ from db_oracle import OracleRepo
 from db_postgres import PostgresRepo
 
 app = Flask(__name__)
+
+
+@app.template_filter("money")
+def money(value, places=2):
+    """Format an amount with half-up rounding, independent of the driver's numeric type."""
+    exponent = Decimal(1).scaleb(-places)
+    amount = Decimal(str(value)).quantize(exponent, rounding=ROUND_HALF_UP)
+    return f"{amount:,.{places}f}"
 
 
 def get_repo():

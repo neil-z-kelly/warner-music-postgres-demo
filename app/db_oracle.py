@@ -1,14 +1,23 @@
+import decimal
 import os
 
 import oracledb
 
 
+def _decimal_numbers(cursor, name, default_type, size, precision, scale):
+    if default_type == oracledb.DB_TYPE_NUMBER and scale:
+        return cursor.var(decimal.Decimal, arraysize=cursor.arraysize)
+    return None
+
+
 def _connect():
-    return oracledb.connect(
+    con = oracledb.connect(
         user=os.environ.get("ORACLE_USER", "royalties"),
         password=os.environ.get("ORACLE_PASSWORD", "royalties"),
         dsn=os.environ.get("ORACLE_DSN", "localhost:1521/FREEPDB1"),
     )
+    con.outputtypehandler = _decimal_numbers
+    return con
 
 
 class OracleRepo:
