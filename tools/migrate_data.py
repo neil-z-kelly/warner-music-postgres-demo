@@ -5,9 +5,13 @@ history rather than being regenerated from scratch.
 """
 
 import os
+import sys
 
-import oracledb
 import psycopg
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app"))
+
+from db_oracle import connect as oracle_connect  # noqa: E402
 
 TABLES = [
     ("platforms", ["platform_id", "name", "rate_per_1k"]),
@@ -56,11 +60,7 @@ IDENTITY = {
 
 
 def main():
-    ora = oracledb.connect(
-        user=os.environ.get("ORACLE_USER", "royalties"),
-        password=os.environ.get("ORACLE_PASSWORD", "royalties"),
-        dsn=os.environ.get("ORACLE_DSN", "localhost:1521/FREEPDB1"),
-    )
+    ora = oracle_connect()
     pg = psycopg.connect(
         os.environ.get(
             "POSTGRES_DSN",
@@ -85,7 +85,8 @@ def main():
         for table, col in IDENTITY.items():
             pcur.execute(
                 f"SELECT setval(pg_get_serial_sequence('{table}', '{col}'),"
-                f" COALESCE((SELECT MAX({col}) FROM {table}), 1))"
+                f" COALESCE((SELECT MAX({col}) FROM {table}), 1),"
+                f" (SELECT COUNT(*) > 0 FROM {table}))"
             )
 
     pg.commit()

@@ -28,10 +28,10 @@ def render(backend, path):
 def paths():
     os.environ["DB_BACKEND"] = "oracle"
     repo = get_repo()
-    yield from (f"/period/{p}" for p in repo.periods())
-    for period in repo.periods():
-        for statement in repo.statements(period):
-            yield f"/statement/{statement['statement_id']}"
+    periods = repo.periods()
+    return [f"/period/{p}" for p in periods] + [
+        f"/statement/{s['statement_id']}" for p in periods for s in repo.statements(p)
+    ]
 
 
 def main():

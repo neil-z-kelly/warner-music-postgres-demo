@@ -10,7 +10,7 @@ def _decimal_numbers(cursor, name, default_type, size, precision, scale):
     return None
 
 
-def _connect():
+def connect():
     con = oracledb.connect(
         user=os.environ.get("ORACLE_USER", "royalties"),
         password=os.environ.get("ORACLE_PASSWORD", "royalties"),
@@ -25,7 +25,7 @@ class OracleRepo:
     backend_label = "Oracle Database 23ai"
 
     def periods(self):
-        with _connect() as con, con.cursor() as cur:
+        with connect() as con, con.cursor() as cur:
             cur.execute(
                 "SELECT DISTINCT usage_period FROM royalty_statements ORDER BY usage_period DESC"
             )
@@ -48,7 +48,7 @@ class OracleRepo:
             WHERE  s.usage_period = :1
             ORDER  BY s.net_amount DESC
         """
-        with _connect() as con, con.cursor() as cur:
+        with connect() as con, con.cursor() as cur:
             cur.execute(sql, [period])
             cols = [d[0].lower() for d in cur.description]
             return [dict(zip(cols, row)) for row in cur.fetchall()]
@@ -86,7 +86,7 @@ class OracleRepo:
             WHERE  l.statement_id = :1
             ORDER  BY l.gross_amount DESC
         """
-        with _connect() as con, con.cursor() as cur:
+        with connect() as con, con.cursor() as cur:
             cur.execute(head_sql, [statement_id])
             cols = [d[0].lower() for d in cur.description]
             row = cur.fetchone()
@@ -100,7 +100,7 @@ class OracleRepo:
         return head, lines
 
     def regenerate(self, artist_id, period):
-        with _connect() as con, con.cursor() as cur:
+        with connect() as con, con.cursor() as cur:
             out = cur.var(int)
             cur.callproc("royalty_engine.generate_statement", [artist_id, period, out])
             return out.getvalue()

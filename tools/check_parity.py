@@ -5,9 +5,13 @@ Not part of the demo narrative -- it just keeps us honest while building.
 
 import os
 import sys
+from decimal import Decimal
 
-import oracledb
 import psycopg
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app"))
+
+from db_oracle import connect as oracle_connect  # noqa: E402
 
 CHECKS = {
     "row counts": (
@@ -31,18 +35,18 @@ CHECKS = {
 
 
 def norm(rows):
-    out = []
-    for row in rows:
-        out.append(tuple(float(v) if isinstance(v, (int, float)) or hasattr(v, "quantize") else v for v in row))
-    return out
+    """Compare numbers as exact decimals; aggregates still come back as float from Oracle."""
+    return [
+        tuple(
+            Decimal(str(v)).normalize() if isinstance(v, (int, float, Decimal)) else v
+            for v in row
+        )
+        for row in rows
+    ]
 
 
 def main():
-    ora = oracledb.connect(
-        user=os.environ.get("ORACLE_USER", "royalties"),
-        password=os.environ.get("ORACLE_PASSWORD", "royalties"),
-        dsn=os.environ.get("ORACLE_DSN", "localhost:1521/FREEPDB1"),
-    )
+    ora = oracle_connect()
     pg = psycopg.connect(
         os.environ.get(
             "POSTGRES_DSN",
