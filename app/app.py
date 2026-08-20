@@ -3,6 +3,7 @@ import os
 from flask import Flask, abort, redirect, render_template, url_for
 
 from db_oracle import OracleRepo
+from db_postgres import PostgresRepo
 
 app = Flask(__name__)
 
@@ -11,6 +12,8 @@ def get_repo():
     backend = os.environ.get("DB_BACKEND", "oracle").lower()
     if backend == "oracle":
         return OracleRepo()
+    if backend == "postgres":
+        return PostgresRepo()
     raise RuntimeError(f"unsupported DB_BACKEND: {backend}")
 
 
